@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Boost | Login & Register</title>
+  <style>
+    /* ---------- Global Styles ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 20% 30%, #f0f2ef, #000428);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      color: #fff;
+      position: relative;
+    }
+
+    /* ---------- Background Glow ---------- */
+    .background-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(251, 59, 11, 0.4), transparent 70%);
+      filter: blur(60px);
+      z-index: 0;
+      animation: glow 8s infinite alternate ease-in-out;
+    }
+
+    @keyframes glow {
+      from { transform: translate(-150px, -100px) scale(1); }
+      to { transform: translate(150px, 100px) scale(1.2); }
+    }
+
+    /* ---------- Logo / Title ---------- */
+    .logo {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+      margin-bottom: 30px;
+      text-shadow: 0 0 15px rgba(255,255,255,0.4);
+      opacity: 0;
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Wrapper ---------- */
+    .wrapper {
+      width: 380px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 420px;
+    }
+
+    /* ---------- Form Container ---------- */
+    .form-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 25px;
+      backdrop-filter: blur(25px);
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.5);
+      padding: 35px;
+      position: absolute;
+      transition: all 0.8s ease;
+      opacity: 0;
+      transform: translateY(100%);
+    }
+
+    .form-container.active {
+      opacity: 1;
+      transform: translateY(0);
+      z-index: 1;
+      animation: slideUp 0.8s ease forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(80px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ---------- Input Fields ---------- */
+    .input-box {
+      margin-bottom: 18px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.95);
+      font-size: 15px;
+      color: #333;
+    }
+
+    .input-box input:focus {
+      box-shadow: 0 0 6px #0a53ff;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0a53ff, #001f5b);
+      color: #fff;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #1d73ff, #0039a6);
+      transform: translateY(-2px);
+    }
+
+    /* ---------- Social Login ---------- */
+    .social-login {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .social-login p {
+      margin-bottom: 10px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .social-icons img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .social-icons img:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 10px #425fa3;
+    }
+
+    /* ---------- Forgot Link ---------- */
+    .forgot-link {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .forgot-link a {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+ 
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 450px) {
+      .wrapper {
+        width: 90%;
+      }
+      .logo {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-glow"></div>
+
+  <!-- App Logo / Title -->
+  <div class="logo">PROJECT JAS</div>
+
+  <!-- Message Display -->
+  <div id="message" style="color: red; text-align: center; margin-bottom: 20px;"></div>
+
+  <!-- Wrapper -->
+  <div class="wrapper">
+    <!-- LOGIN FORM -->
+    <div class="form-container active" id="loginForm">
+      <h2>Login</h2>
+      <div class="input-box">
+        <input type="email" id="emailLogin" placeholder="Email" required>
+      </div>
+      <div class="input-box">
+        <input type="password" id="passwordLogin" placeholder="Password" required>
+      </div>
+      <button class="btn" id="loginBtn">Login</button>
+
+      <div class="forgot-link">
+        <a onclick="forgotPassword()">Forgot Password?</a>
+      </div>
+
+      <div class="social-login">
+        <p>Log in with</p>
+        <div class="social-icons">
+
+          <img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" alt="Google" onclick="signInWithGoogle()">
+        </div>
+      </div>
+
+      <div class="toggle-link">
+        Don't have an account? <a onclick="toggleForms()">Register</a>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-container" id="registerForm">
+      <h2>Register</h2>
+      <div class="input-box">
+        <input type="text" id="usernameRegister" placeholder="Username" required>
+      </div>
+      <div class="input-box">
+        <input type="email" id="emailRegister" placeholder="Email" required>
+      </div>
+      <div class="input-box">
+        <input type="password" id="passwordRegister" placeholder="Password" required>
+      </div>
+      <button class="btn" id="registerBtn">Sign Up</button>
+
+      <div class="social-login">
+        <p>Continue with</p>
+        <div class="social-icons">
+
+          <img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" alt="Google" onclick="signInWithGoogle()">
+        </div>
+      </div>
+
+      <div class="toggle-link">
+        Already have an account? <a onclick="toggleForms()">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-analytics.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+       apiKey: "AIzaSyDG5DEvUDi1kapqrUvWSYfaiv45Zq6UCv8",
+  authDomain: "project-1-b06d9.firebaseapp.com",
+  projectId: "project-1-b06d9",
+  storageBucket: "project-1-b06d9.firebasestorage.app",
+  messagingSenderId: "671843955936",
+  appId: "1:671843955936:web:2fb4f963fe83485d2e0c85",
+  measurementId: "G-7PP04JGMLM"
+};
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const messageDiv = document.getElementById('message');
+
+    // Event listeners
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('registerBtn').addEventListener('click', register);
+
+    function toggleForms() {
+      if (loginForm.classList.contains('active')) {
+        loginForm.classList.remove('active');
+        registerForm.classList.add('active');
+      } else {
+        registerForm.classList.remove('active');
+        loginForm.classList.add('active');
+      }
+      messageDiv.textContent = '';
+    }
+
+    async function login() {
+      const email = document.getElementById('emailLogin').value;
+      const password = document.getElementById('passwordLogin').value;
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        messageDiv.style.color = 'green';
+        messageDiv.textContent = 'Login successful!';
+        // Redirect or do something after login
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = error.message;
+      }
+    }
+
+    async function register() {
+      const username = document.getElementById('usernameRegister').value;
+      const email = document.getElementById('emailRegister').value;
+      const password = document.getElementById('passwordRegister').value;
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        toggleForms(); // Switch to login form
+        messageDiv.style.color = 'green';
+        messageDiv.textContent = 'Registration complete! Please login.';
+        // You can save username to user profile if needed
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = error.message;
+      }
+    }
+
+    async function forgotPassword() {
+      const email = document.getElementById('emailLogin').value;
+      if (!email) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = 'Please enter your email first.';
+        return;
+      }
+
+      async function signInWithGoogle() {
+      const provider = new GoogleAuthProvider();
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        messageDiv.style.color = 'green';
+        messageDiv.textContent = 'Password reset email sent!';
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = error.message;
+      }
+    }
+   
+    }
+
+    
+    // Make functions global for onclick
+    window.toggleForms = toggleForms;
+    window.forgotPassword = forgotPassword;
+  </script>
+
+</body>
+</html>
