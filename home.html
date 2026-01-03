@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: backgroundShift 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes backgroundShift {
+            0% { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+            100% { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        }
+
+        #chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            border-radius: 15px;
+            animation: slideInUp 1s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 15px;
+            animation: messageSlideIn 0.5s ease-out;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .message.sent {
+            background-color: #007bff;
+            color: white;
+            align-self: flex-end;
+            animation: messageSlideInRight 0.5s ease-out;
+        }
+
+        .message.received {
+            background-color: #e9ecef;
+            color: rgb(16, 7, 7);
+            animation: messageSlideInLeft 0.5s ease-out;
+        }
+
+        @keyframes messageSlideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes messageSlideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes messageSlideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #message-input-container {
+            display: flex;
+            padding: 10px;
+        }
+
+        #voice-button {
+            margin-left: 10px;
+            padding: 8px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #voice-button:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        #voice-button.recording {
+            background-color: #dc3545;
+        }
+
+        #voice-button.recording:hover {
+            background-color: #c82333;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        #message-input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        #send-button {
+            margin-left: 10px;
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #send-button:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        #call-container {
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        #local-video, #remote-video {
+            width: 200px;
+            height: 150px;
+            background-color: #000;
+            margin: 0 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        #local-video:hover, #remote-video:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #call-button, #hangup-button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #call-button {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #call-button:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        #hangup-button {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        #hangup-button:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        #video-toggle-button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #ffc107;
+            color: black;
+        }
+
+        #video-toggle-button:hover {
+            background-color: #e0a800;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        #sidebar {
+            width: 200px;
+            background-color: rgba(248, 249, 250, 0.95);
+            padding: 10px;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            animation: slideInLeft 1s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #profile-display {
+            margin-bottom: 20px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #friends-list, #friend-requests {
+            list-style: none;
+            padding: 0;
+        }
+
+        #friends-list li, #friend-requests li {
+            padding: 5px;
+            border-bottom: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        #friends-list li:hover, #friend-requests li:hover {
+            background-color: rgba(0, 123, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        #logout-button {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #logout-button:hover {
+            background-color: #5a6268;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        button {
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div style="display: flex; height: 100vh;">
+        <div id="sidebar">
+            <div id="profile-display"></div>
+            <h4>Send Friend Request</h4>
+            <input type="text" id="friend-id" placeholder="Friend's ID">
+            <button id="send-request-button">Send Request</button>
+            <h4>Friends</h4>
+            <ul id="friends-list"></ul>
+            <h4>Friend Requests</h4>
+            <ul id="friend-requests"></ul>
+            <button id="logout-button">Logout</button>
+        </div>
+        <div id="main-content" style="display: none;">
+            <div id="chat-container">
+                <button id="back-button" style="position: absolute; top: 10px; left: 10px; padding: 8px 15px; background-color: #6c757d; color: white; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s ease;">Back</button>
+                <div id="chat-messages"></div>
+                <div id="message-input-container">
+                    <input type="text" id="message-input" placeholder="Type your message...">
+                    <button id="voice-button">🎤</button>
+                    <button id="send-button">Send</button>
+                </div>
+                <div id="call-container">
+                    <video id="local-video" autoplay muted></video>
+                    <video id="remote-video" autoplay></video>
+                    <button id="call-button">Start Call</button>
+                    <button id="hangup-button" style="display: none;">Hang Up</button>
+                    <button id="video-toggle-button" style="display: none;">Video Off</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, query, where, updateDoc, arrayUnion, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js";
+
+        // Firebase config
+        const firebaseConfig = {
+ apiKey: "AIzaSyCJDpL6SpXVHVt_pWclDw6dm8IZBcWOuIY",
+    authDomain: "guku-e.firebaseapp.com",
+    projectId: "guku-e",
+    storageBucket: "guku-e.firebasestorage.app",
+    messagingSenderId: "991031240590",
+    appId: "1:991031240590:web:524e242cf9c5bb9cbaa6df",
+    measurementId: "G-8WMCFQ88NB"
+};
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        const chatMessages = document.getElementById('chat-messages');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const voiceButton = document.getElementById('voice-button');
+        const callButton = document.getElementById('call-button');
+        const hangupButton = document.getElementById('hangup-button');
+        const videoToggleButton = document.getElementById('video-toggle-button');
+        const localVideo = document.getElementById('local-video');
+        const remoteVideo = document.getElementById('remote-video');
+        const profileDisplay = document.getElementById('profile-display');
+        const friendsList = document.getElementById('friends-list');
+        const friendRequests = document.getElementById('friend-requests');
+        const logoutButton = document.getElementById('logout-button');
+        const friendIdInput = document.getElementById('friend-id');
+        const sendRequestButton = document.getElementById('send-request-button');
+        const backButton = document.getElementById('back-button');
+        const mainContent = document.getElementById('main-content');
+
+        let currentUser = null;
+        let currentChatId = 'global'; // Default to global chat
+        let localStream;
+        let peerConnection;
+        let mediaRecorder;
+        let audioChunks = [];
+        let videoEnabled = true;
+        const configuration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+        // Check authentication
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                loadUserProfile();
+                loadFriends();
+                loadFriendRequests();
+                loadMessages();
+            } else {
+                window.location.href = 'abhi.html';
+            }
+        });
+
+        // Logout
+        logoutButton.addEventListener('click', async () => {
+            await signOut(auth);
+        });
+
+        // Load user profile
+        async function loadUserProfile() {
+            const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+            if (userDoc.exists()) {
+                const data = userDoc.data();
+                profileDisplay.innerHTML = `
+                    <h3>${data.username || currentUser.displayName || 'User'}</h3>
+                    <p>Email: ${currentUser.email}</p>
+                `;
+            } else {
+                // Create profile if not exists
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    username: currentUser.displayName || 'User',
+                    email: currentUser.email,
+                    friends: [],
+                    friendRequests: []
+                });
+                profileDisplay.innerHTML = `
+                    <h3>${currentUser.displayName || 'User'}</h3>
+                    <p>Email: ${currentUser.email}</p>
+                `;
+            }
+        }
+
+        // Load friends
+        async function loadFriends() {
+            const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+            if (userDoc.exists()) {
+                const friends = userDoc.data().friends || [];
+                friendsList.innerHTML = '';
+                friends.forEach(friendId => {
+                    // For simplicity, display friend ID, in real app fetch friend details
+                    const li = document.createElement('li');
+                    li.textContent = friendId;
+                    li.style.cursor = 'pointer';
+                    li.addEventListener('click', () => openChat(friendId));
+                    friendsList.appendChild(li);
+                });
+            }
+        }
+
+        // Open private chat with friend
+        function openChat(friendId) {
+            currentChatId = [currentUser.uid, friendId].sort().join('_'); // Create unique chat ID
+            loadMessages();
+            mainContent.style.display = 'flex'; // Show chat container
+        }
+
+        // Back button to return to friends list
+        backButton.addEventListener('click', () => {
+            mainContent.style.display = 'none'; // Hide chat container
+            currentChatId = 'global'; // Reset to global chat
+        });
+
+        // Load friend requests
+        async function loadFriendRequests() {
+            const q = query(collection(db, 'friendRequests'), where('to', '==', currentUser.uid));
+            onSnapshot(q, (snapshot) => {
+                friendRequests.innerHTML = '';
+                snapshot.forEach((doc) => {
+                    const request = doc.data();
+                    const li = document.createElement('li');
+                    li.innerHTML = `${request.fromName} wants to be friends <button onclick="acceptRequest('${doc.id}')">Accept</button> <button onclick="rejectRequest('${doc.id}')" style="background-color: #dc3545; color: white; border: none; border-radius: 5px; padding: 5px 10px; margin-left: 5px;">Reject</button>`;
+                    friendRequests.appendChild(li);
+                });
+            });
+        }
+
+        // Accept friend request
+        window.acceptRequest = async (requestId) => {
+            const requestDoc = await getDoc(doc(db, 'friendRequests', requestId));
+            if (requestDoc.exists()) {
+                const request = requestDoc.data();
+                // Add to friends
+                await updateDoc(doc(db, 'users', currentUser.uid), {
+                    friends: arrayUnion(request.from)
+                });
+                await updateDoc(doc(db, 'users', request.from), {
+                    friends: arrayUnion(currentUser.uid)
+                });
+                // Delete request
+                await deleteDoc(doc(db, 'friendRequests', requestId));
+            }
+        };
+
+        // Reject friend request
+        window.rejectRequest = async (requestId) => {
+            await deleteDoc(doc(db, 'friendRequests', requestId));
+        };
+
+        // Send friend request
+        sendRequestButton.addEventListener('click', async () => {
+            const friendId = friendIdInput.value.trim();
+            if (friendId && currentUser) {
+                if (friendId !== currentUser.uid) {
+                    // Check if user exists
+                    const friendDoc = await getDoc(doc(db, 'users', friendId));
+                    if (friendDoc.exists()) {
+                        // Check if already friends
+                        const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+                        const friends = userDoc.data().friends || [];
+                        if (!friends.includes(friendId)) {
+                            // Send request
+                            await addDoc(collection(db, 'friendRequests'), {
+                                from: currentUser.uid,
+                                fromName: currentUser.displayName || 'User',
+                                to: friendId,
+                                timestamp: new Date()
+                            });
+                            alert('Friend request sent!');
+                            friendIdInput.value = '';
+                        } else {
+                            alert('Already friends!');
+                        }
+                    } else {
+                        alert('User not found!');
+                    }
+                } else {
+                    alert('Cannot send request to yourself!');
+                }
+            }
+        });
+
+        // Load messages
+        function loadMessages() {
+            const q = query(collection(db, 'messages'), where('chatId', '==', currentChatId));
+            onSnapshot(q, (snapshot) => {
+                chatMessages.innerHTML = '';
+                snapshot.forEach((doc) => {
+                    const msg = doc.data();
+                    displayMessage(`${msg.senderName}: ${msg.text}`, msg.sender === currentUser.uid ? 'sent' : 'received', msg.audioUrl);
+                });
+            });
+        }
+
+        // Message handling
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message && currentUser) {
+                await addDoc(collection(db, 'messages'), {
+                    text: message,
+                    sender: currentUser.uid,
+                    senderName: currentUser.displayName || 'User',
+                    chatId: currentChatId,
+                    timestamp: new Date()
+                });
+                messageInput.value = '';
+            }
+        }
+
+        // Voice message handling
+        voiceButton.addEventListener('click', toggleRecording);
+
+        async function toggleRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                voiceButton.classList.remove('recording');
+                voiceButton.textContent = '🎤';
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        await sendVoiceMessage(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    voiceButton.classList.add('recording');
+                    voiceButton.textContent = '⏹️';
+                } catch (error) {
+                    console.error('Error accessing microphone:', error);
+                    alert('Could not access microphone. Please check permissions.');
+                }
+            }
+        }
+
+        async function sendVoiceMessage(audioBlob) {
+            if (currentUser) {
+                const audioUrl = URL.createObjectURL(audioBlob);
+                await addDoc(collection(db, 'messages'), {
+                    text: '[Voice Message]',
+                    audioUrl: audioUrl,
+                    sender: currentUser.uid,
+                    senderName: currentUser.displayName || 'User',
+                    chatId: currentChatId,
+                    timestamp: new Date()
+                });
+            }
+        }
+
+        function displayMessage(message, type, audioUrl = null) {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${type}`;
+            if (audioUrl) {
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.src = audioUrl;
+                messageElement.appendChild(audio);
+            } else {
+                messageElement.textContent = message;
+            }
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // WebRTC call handling
+        callButton.addEventListener('click', startCall);
+        hangupButton.addEventListener('click', hangUp);
+        videoToggleButton.addEventListener('click', toggleVideo);
+
+        async function startCall() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                localVideo.srcObject = localStream;
+
+                peerConnection = new RTCPeerConnection(configuration);
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                peerConnection.onicecandidate = (event) => {
+                    if (event.candidate) {
+                        // In a real app, send candidate to remote peer
+                        console.log('ICE candidate:', event.candidate);
+                    }
+                };
+
+                peerConnection.ontrack = (event) => {
+                    remoteVideo.srcObject = event.streams[0];
+                };
+
+                
+
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+
+                // In a real app, send offer to remote peer
+                console.log('Offer created:', offer);
+
+                callButton.style.display = 'none';
+                hangupButton.style.display = 'inline-block';
+                videoToggleButton.style.display = 'inline-block';
+            } catch (error) {
+                console.error('Error starting call:', error);
+            }
+        }
+
+        function hangUp() {
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            localVideo.srcObject = null;
+            remoteVideo.srcObject = null;
+            callButton.style.display = 'inline-block';
+            hangupButton.style.display = 'none';
+            videoToggleButton.style.display = 'none';
+        }
+
+        function toggleVideo() {
+            if (localStream) {
+                const videoTrack = localStream.getVideoTracks()[0];
+                if (videoTrack) {
+                    videoEnabled = !videoEnabled;
+                    videoTrack.enabled = videoEnabled;
+                    videoToggleButton.textContent = videoEnabled ? 'Video Off' : 'Video On';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

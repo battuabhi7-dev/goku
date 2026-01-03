@@ -260,6 +260,9 @@
       <div class="input-box">
         <input type="password" id="passwordRegister" placeholder="Password" required>
       </div>
+      <div class="input-box">
+        <input type="text" id="friendIdRegister" placeholder="Friend ID (optional)">
+      </div>
       <button class="btn" id="registerBtn">Sign Up</button>
 
       <div class="social-login">
@@ -278,28 +281,35 @@
 
   <script type="module">
     // Import the functions you need from the SDKs you need
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-analytics.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-analytics.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
 
-    // Your web app's Firebase configuration
-    const firebaseConfig = {
-       apiKey: "AIzaSyDG5DEvUDi1kapqrUvWSYfaiv45Zq6UCv8",
-  authDomain: "project-1-b06d9.firebaseapp.com",
-  projectId: "project-1-b06d9",
-  storageBucket: "project-1-b06d9.firebasestorage.app",
-  messagingSenderId: "671843955936",
-  appId: "1:671843955936:web:2fb4f963fe83485d2e0c85",
-  measurementId: "G-7PP04JGMLM"
-};
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCJDpL6SpXVHVt_pWclDw6dm8IZBcWOuIY",
+    authDomain: "guku-e.firebaseapp.com",
+    projectId: "guku-e",
+    storageBucket: "guku-e.firebasestorage.app",
+    messagingSenderId: "991031240590",
+    appId: "1:991031240590:web:524e242cf9c5bb9cbaa6df",
+    measurementId: "G-8WMCFQ88NB"
+  };
 
-    const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
-    const messageDiv = document.getElementById('message');
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const messageDiv = document.getElementById('message');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+    
 
     // Event listeners
     document.getElementById('loginBtn').addEventListener('click', login);
@@ -324,7 +334,8 @@
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         messageDiv.style.color = 'green';
         messageDiv.textContent = 'Login successful!';
-        // Redirect or do something after login
+        // Redirect to home page after login
+        window.location.href = 'home.html';
       } catch (error) {
         messageDiv.style.color = 'red';
         messageDiv.textContent = error.message;
@@ -335,13 +346,34 @@
       const username = document.getElementById('usernameRegister').value;
       const email = document.getElementById('emailRegister').value;
       const password = document.getElementById('passwordRegister').value;
+      const friendId = document.getElementById('friendIdRegister').value.trim();
 
       try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const userId = userCredential.user.uid;
+
+        // Send friend request if friend ID is provided
+        if (friendId) {
+          try {
+            await addDoc(collection(db, 'friendRequests'), {
+              from: userId,
+              to: friendId,
+              status: 'pending',
+              timestamp: new Date()
+            });
+            messageDiv.style.color = 'green';
+            messageDiv.textContent = `Register successful! Your User ID is: ${userId}. Friend request sent to ${friendId}.`;
+          } catch (friendError) {
+            console.error('Error sending friend request:', friendError);
+            messageDiv.style.color = 'orange';
+            messageDiv.textContent = `Register successful! Your User ID is: ${userId}. However, friend request failed.`;
+          }
+        } else {
+          messageDiv.style.color = 'green';
+          messageDiv.textContent = `Register successful! Your User ID is: ${userId}. Share this ID with friends to connect.`;
+        }
+
         toggleForms(); // Switch to login form
-        messageDiv.style.color = 'green';
-        messageDiv.textContent = 'Registration complete! Please login.';
-        // You can save username to user profile if needed
       } catch (error) {
         messageDiv.style.color = 'red';
         messageDiv.textContent = error.message;
@@ -356,9 +388,6 @@
         return;
       }
 
-      async function signInWithGoogle() {
-      const provider = new GoogleAuthProvider();
-
       try {
         await sendPasswordResetEmail(auth, email);
         messageDiv.style.color = 'green';
@@ -368,13 +397,27 @@
         messageDiv.textContent = error.message;
       }
     }
-   
+
+    async function signInWithGoogle() {
+      const provider = new GoogleAuthProvider();
+
+      try {
+        const result = await signInWithPopup(auth, provider);
+        messageDiv.style.color = 'green';
+        messageDiv.textContent = 'Google sign-in successful!';
+        // Redirect to home page after Google sign-in
+        window.location.href = 'home.html';
+      } catch (error) {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = error.message;
+      }
     }
 
     
     // Make functions global for onclick
     window.toggleForms = toggleForms;
     window.forgotPassword = forgotPassword;
+    
   </script>
 
 </body>
